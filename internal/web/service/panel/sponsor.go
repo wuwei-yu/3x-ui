@@ -65,6 +65,9 @@ var (
 	sponsorsURL     = "https://raw.githubusercontent.com/MHSanaei/sponsors/refs/heads/main/3X/sponsors.json"
 	sponsorLogoBase = "https://raw.githubusercontent.com/MHSanaei/sponsors/refs/heads/main/3X/logos/"
 	sponsorNow      = time.Now
+	
+	// sponsorsDisabled turns the sponsor feature off: no remote fetch, always an empty list.
+	sponsorsDisabled = true
 
 	// The panel proxies logos from sponsorLogoBase: CSP stays 'self' and no third party sees admin IPs.
 	sponsorLogoRe = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9._-]*\.(png|webp|jpg)$`)
@@ -82,6 +85,9 @@ var (
 // GetSponsors returns the currently active sponsors. The remote file is cached, but the
 // window is re-checked on every call so a slot starts exactly at From and ends at Until.
 func (s *PanelService) GetSponsors() (*SponsorList, error) {
+	if sponsorsDisabled {
+		return &SponsorList{Sponsors: []Sponsor{}}, nil
+	}
 	raw, err := cachedSponsors()
 	if err != nil {
 		return nil, err
